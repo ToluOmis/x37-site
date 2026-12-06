@@ -9,9 +9,9 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
 SRC = SITE / "articles-src"
-ORDER = ["01-144-roky", "02-ne-zatulyaj-sonce", "03-pofarbuj-parkan", "04-sim-rivniv", "05-shchob-nihto",
+ORDER = ["01-144-roky", "12-jomo", "02-ne-zatulyaj-sonce", "03-pofarbuj-parkan", "04-sim-rivniv", "05-shchob-nihto",
          "06-bez-anestezii", "07-sim-vidsotkiv", "08-labrador", "09-bazova-komplektaciya",
-         "10-shahy-2", "11-shahy-1", "12-jomo"]
+         "11-shahy-1", "10-shahy-2"]
 LIMIT = 3
 WPM = 180  # середня швидкість читання українського тексту, слів за хвилину
 JAR = "https://send.monobank.ua/jar/ee17e4b4M"
@@ -27,7 +27,7 @@ def load(slug):
     paras = [p.strip() for p in body.strip().split("\n\n") if p.strip()]
     words = sum(len(p.split()) for p in paras)
     meta.update(slug=slug, url=slug.split("-", 1)[1], paras=paras, words=words,
-                minutes=max(1, round(words / WPM)))
+                minutes={1: 2, 2: 3}.get(max(1, round(words / WPM)), max(1, round(words / WPM))))  # короткі — з запасом
     return meta
 
 
