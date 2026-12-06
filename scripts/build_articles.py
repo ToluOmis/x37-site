@@ -47,7 +47,7 @@ CSS = """
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);-webkit-font-smoothing:antialiased;min-height:100vh}
 a{color:inherit;text-decoration:none}
 main{max-width:640px;margin:0 auto;padding:40px 20px 72px}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 main{position:relative;z-index:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .prog{color:var(--mute);font-size:14px;margin:0 0 14px}
@@ -99,7 +99,7 @@ const C=document.getElementById("snow"),X=C.getContext("2d"),
 A="абвгґдеєжзиіїйклмнопрстуфхцчшщьюяabcdefghijklmnopqrstuvwxyz";let W,H,D,F=[];
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;C.width=W*D;C.height=H*D;X.setTransform(D,0,0,D,0,0)}
 function mk(top){const z=Math.random();return{c:A[Math.random()*A.length|0],x:Math.random()*W,y:top?-30:Math.random()*H,
-  s:14+z*14,v:10+z*16,a:.10+z*.14,r:Math.random()*6.3,vr:(Math.random()-.5)*.4,p:Math.random()*6.3,w:.4+Math.random()*.8}}
+  s:14+z*14,v:10+z*16,a:.16+z*.18,r:Math.random()*6.3,vr:(Math.random()-.5)*.4,p:Math.random()*6.3,w:.4+Math.random()*.8}}
 size();const N=Math.round(Math.min(46,Math.max(18,W*H/26000)));for(let i=0;i<N;i++)F.push(mk(false));
 addEventListener("resize",size);let t0=performance.now();
 function fr(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;X.clearRect(0,0,W,H);
