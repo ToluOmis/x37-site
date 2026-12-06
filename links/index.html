@@ -102,5 +102,5 @@ L.innerHTML=ORDER.map((a,i)=>{const k=state(s,i);if(k==="read")n++;
   if(k==="open")return `<li><a class="it now" href="/articles/${a.s}/"><span><b>${a.t}</b><small>${min}</small></span><span class="ic">читати →</span></a></li>`;
   if(k==="wait")return `<li><div class="it lock"><span><b>${a.t}</b><small>${min} · відкриється завтра</small></span><span class="ic">🔒</span></div></li>`;
   return `<li><div class="it lock"><span><b>${a.t}</b><small>${min}</small></span><span class="ic">🔒</span></div></li>`}).join("");
-document.getElementById("prog").textContent=n?`Прочитано ${n} з ${ORDER.length}`:`${ORDER.length} статей. Відкриваються по одній, як дочитаєш попередню.`;
+document.getElementById("prog").textContent=n?`Прочитано: ${n}. Наступні відкриваються по одній.`:`Статті відкриваються по одній, як дочитаєш попередню.`;
 </script></body></html>
