@@ -47,20 +47,42 @@ article h1{font:600 clamp(32px,7vw,46px)/1.1 var(--disp);letter-spacing:-.02em;m
 @media (prefers-reduced-motion:reduce){.pop{transition:none}}
 </style></head><body><main>
 <h1 class="sr">Статті</h1><p class="prog" id="prog"></p><ul class="list" id="list"></ul><noscript><ul class="list"><li><a class="it" href="/articles/144-roky/"><span><b>144 роки</b></span></a></li></ul></noscript></main><canvas id="snow" aria-hidden="true"></canvas><script>
-/* «Сніг» з літер: тихо, повільно, за текстом; вимикається при «зменшити рух» і коли вкладка неактивна */
+/* «Сніг» з літер. Перше торкання сторінки — вибух літер; «Наступна» — вибух із кнопки, потім перехід;
+   торкання повз кнопки й посилання — маленька хвиля літер. Вимикається при «зменшити рух». */
 (()=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 const C=document.getElementById("snow"),X=C.getContext("2d"),
-A="абвгґдеєжзиіїйклмнопрстуфхцчшщьюяabcdefghijklmnopqrstuvwxyz";let W,H,D,F=[];
+A="абвгґдеєжзиіїйклмнопрстуфхцчшщьюяabcdefghijklmnopqrstuvwxyz",R=()=>A[Math.random()*A.length|0];
+let W,H,D,F=[],B=[],Wv=[];
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;C.width=W*D;C.height=H*D;X.setTransform(D,0,0,D,0,0)}
-function mk(top){const z=Math.random();return{c:A[Math.random()*A.length|0],x:Math.random()*W,y:top?-30:Math.random()*H,
+function mk(top){const z=Math.random();return{c:R(),x:Math.random()*W,y:top?-30:Math.random()*H,
   s:14+z*14,v:10+z*16,a:.16+z*.18,r:Math.random()*6.3,vr:(Math.random()-.5)*.4,p:Math.random()*6.3,w:.4+Math.random()*.8}}
 size();const N=Math.round(Math.min(46,Math.max(18,W*H/26000)));for(let i=0;i<N;i++)F.push(mk(false));
-addEventListener("resize",size);let t0=performance.now();
-function fr(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;X.clearRect(0,0,W,H);
-  for(const f of F){f.y+=f.v*dt;f.p+=dt*f.w;f.x+=Math.sin(f.p)*6*dt;f.r+=f.vr*dt;
-    if(f.y>H+30)Object.assign(f,mk(true));
-    X.save();X.translate(f.x,f.y);X.rotate(f.r);X.globalAlpha=f.a;X.fillStyle="#1C1A17";
-    X.font=`500 ${f.s}px Lora, Georgia, serif`;X.fillText(f.c,0,0);X.restore()}
+addEventListener("resize",size);
+/* вибух: літери летять від точки, гальмують і стають звичайним снігом */
+function burst(x,y,n){for(let i=0;i<n;i++){const an=Math.random()*6.283,sp=180+Math.random()*420,f=mk(false);
+  Object.assign(f,{x,y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-120,vr:(Math.random()-.5)*6,a:.22+Math.random()*.2});B.push(f)}}
+/* хвиля: кільце літер розходиться від точки і зникає */
+function wave(x,y){const n=14,o=Math.random()*6.283;Wv.push({x,y,t:0,ch:Array.from({length:n},(_,i)=>({c:R(),an:o+i*6.283/n}))})}
+window.x37burst=burst;
+let first=true,lastW=0;
+addEventListener("pointerdown",e=>{const hit=e.target.closest("a,button,input,label,.pop");
+  if(first){first=false;burst(e.clientX,e.clientY,36);return}
+  if(!hit&&performance.now()-lastW>500){lastW=performance.now();wave(e.clientX,e.clientY)}},{passive:true});
+document.addEventListener("click",e=>{const a=e.target.closest(".next a.btn");if(!a||e.metaKey||e.ctrlKey)return;
+  e.preventDefault();const r=a.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,44);
+  setTimeout(()=>{location.href=a.href},650)});
+function draw(f){X.save();X.translate(f.x,f.y);X.rotate(f.r);X.globalAlpha=f.a;X.font=`500 ${f.s}px Lora, Georgia, serif`;X.fillText(f.c,0,0);X.restore()}
+let t0=performance.now();
+function fr(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;X.clearRect(0,0,W,H);X.fillStyle="#1C1A17";
+  for(const f of F){f.y+=f.v*dt;f.p+=dt*f.w;f.x+=Math.sin(f.p)*6*dt;f.r+=f.vr*dt;if(f.y>H+30)Object.assign(f,mk(true));draw(f)}
+  for(let i=B.length-1;i>=0;i--){const f=B[i],k=Math.pow(.06,dt);f.vx*=k;f.vy=f.vy*k+260*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=f.vr*dt;f.vr*=k;
+    if(Math.hypot(f.vx,f.vy-f.v)<30){f.vr=(Math.random()-.5)*.4;B.splice(i,1);if(F.length<N+60)F.push(f)}else draw(f)}
+  if(F.length>N)for(let i=F.length-1;i>=N;i--)if(F[i].y>H+20)F.splice(i,1);
+  for(let i=Wv.length-1;i>=0;i--){const w=Wv[i];w.t+=dt;const k=w.t/.8;if(k>=1){Wv.splice(i,1);continue}
+    const rad=10+k*70;X.save();X.globalAlpha=(1-k)*.45;X.font="500 13px Lora, Georgia, serif";X.textAlign="center";X.textBaseline="middle";
+    for(const c of w.ch)X.fillText(c.c,w.x+Math.cos(c.an)*rad,w.y+Math.sin(c.an)*rad);
+    if(k>.25){const r2=10+(k-.25)*60;X.globalAlpha=(1-k)*.25;for(const c of w.ch)X.fillText(c.c,w.x+Math.cos(c.an+.22)*r2,w.y+Math.sin(c.an+.22)*r2)}
+    X.restore()}
   requestAnimationFrame(fr)}
 requestAnimationFrame(fr)})();
 </script><script>
