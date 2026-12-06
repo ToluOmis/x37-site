@@ -47,6 +47,8 @@ CSS = """
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);-webkit-font-smoothing:antialiased;min-height:100vh}
 a{color:inherit;text-decoration:none}
 main{max-width:640px;margin:0 auto;padding:40px 20px 72px}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .prog{color:var(--mute);font-size:14px;margin:0 0 14px}
 .list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
@@ -90,6 +92,25 @@ HEAD = """<!DOCTYPE html>
 <style>{css}</style></head><body><main>
 """
 
+SNOW = """<canvas id="snow" aria-hidden="true"></canvas><script>
+/* «Сніг» з літер: тихо, повільно, за текстом; вимикається при «зменшити рух» і коли вкладка неактивна */
+(()=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+const C=document.getElementById("snow"),X=C.getContext("2d"),
+A="абвгґдеєжзиіїйклмнопрстуфхцчшщьюяabcdefghijklmnopqrstuvwxyz";let W,H,D,F=[];
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;C.width=W*D;C.height=H*D;X.setTransform(D,0,0,D,0,0)}
+function mk(top){const z=Math.random();return{c:A[Math.random()*A.length|0],x:Math.random()*W,y:top?-30:Math.random()*H,
+  s:12+z*12,v:8+z*14,a:.05+z*.09,r:Math.random()*6.3,vr:(Math.random()-.5)*.4,p:Math.random()*6.3,w:.4+Math.random()*.8}}
+size();const N=Math.round(Math.min(46,Math.max(18,W*H/26000)));for(let i=0;i<N;i++)F.push(mk(false));
+addEventListener("resize",size);let t0=performance.now();
+function fr(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;X.clearRect(0,0,W,H);
+  for(const f of F){f.y+=f.v*dt;f.p+=dt*f.w;f.x+=Math.sin(f.p)*6*dt;f.r+=f.vr*dt;
+    if(f.y>H+30)Object.assign(f,mk(true));
+    X.save();X.translate(f.x,f.y);X.rotate(f.r);X.globalAlpha=f.a;X.fillStyle="#1C1A17";
+    X.font=`500 ${f.s}px Lora, Georgia, serif`;X.fillText(f.c,0,0);X.restore()}
+  requestAnimationFrame(fr)}
+requestAnimationFrame(fr)})();
+</script>"""
+
 
 def gate_js(items):
     data = [{"s": a["url"], "t": a["title"], "w": a["words"]} for a in items]
@@ -121,7 +142,7 @@ L.innerHTML=ORDER.map((a,i)=>{const k=state(s,i);if(k==="read")n++;
 document.getElementById("prog").textContent=n?`Прочитано ${n} з ${ORDER.length}`:`${ORDER.length} статей. Відкриваються по одній, як дочитаєш попередню.`;
 </script>"""
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(head + body + "</main>" + js + "</body></html>\n", encoding="utf-8")
+    (out / "index.html").write_text(head + body + "</main>" + SNOW + js + "</body></html>\n", encoding="utf-8")
 
 
 def article_page(items, i):
@@ -163,7 +184,7 @@ if(k==="lock"||k==="wait"){{
 </script>"""
     out = SITE / "articles" / a["url"]
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(head + body + "</main>" + js + "</body></html>\n", encoding="utf-8")
+    (out / "index.html").write_text(head + body + "</main>" + SNOW + js + "</body></html>\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
