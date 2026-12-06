@@ -2,7 +2,7 @@
 
 Порядок читання = ORDER нижче. Наступна відкривається, коли попередню дочитали (до кінця сторінки
 і не менше половини розрахункового часу читання), і не більше LIMIT статей на день. Прогрес — у браузері.
-Попап «Підтримати автора» — після прочитання статей 1, 5, 9… (кожна 4-та, починаючи з першої).
+Попап «Підтримати автора» — після прочитання статей 1, 4, 7, 10…
 """
 import html, json, re
 from pathlib import Path
@@ -26,6 +26,13 @@ def load(slug):
     paras = [p.strip() for p in body.strip().split("\n\n") if p.strip()]
     meta.update(slug=slug, url=slug.split("-", 1)[1], paras=paras, words=sum(len(p.split()) for p in paras))
     return meta
+
+
+def para(p):
+    """Текст абзацу з підтримкою посилань [текст](https://…)."""
+    out = html.escape(p)
+    return re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
+                  lambda m: f'<a href="{m.group(2)}" target="_blank" rel="noopener">{m.group(1)}</a>', out)
 
 
 def date_ua(d):
@@ -56,6 +63,7 @@ article h1{font:600 clamp(32px,7vw,46px)/1.1 var(--disp);letter-spacing:-.02em;m
 .by{color:var(--mute);font-size:14px;margin:0 0 30px}.by a{border-bottom:1px solid var(--line)}
 .cover{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 30px}
 .txt p{font:400 19px/1.72 var(--disp);margin:0 0 1.05em;max-width:62ch}
+.txt a{color:var(--acc);border-bottom:1px solid currentColor}
 #end{height:1px}
 .next{margin-top:44px;padding-top:24px;border-top:1px solid var(--line)}
 .next p{color:var(--mute);margin:0 0 12px}
@@ -124,7 +132,7 @@ def article_page(items, i):
     cover = f'<img class="cover" src="/{a["cover"].lstrip("/")}" alt="">' if a.get("cover") else ""
     body = (f'<a class="back" href="/articles/">← Статті</a><div id="lockscr" hidden></div><article id="art">'
             f'<h1>{html.escape(a["title"])}</h1><p class="by"><a href="{IG}">Tolu O.</a> · {date_ua(a["date"])}</p>{cover}'
-            '<div class="txt">' + "".join(f"<p>{html.escape(p)}</p>" for p in a["paras"]) + '</div><div id="end"></div>'
+            '<div class="txt">' + "".join(f"<p>{para(p)}</p>" for p in a["paras"]) + '</div><div id="end"></div>'
             '<div class="next" id="next"></div></article>'
             f'<div class="pop" id="pop" role="dialog" aria-label="Підтримати автора"><button class="x" id="popx" aria-label="Закрити">×</button>'
             f'<p>Якщо текст зачепив, можна підтримати автора 🖤</p><a class="btn" href="{JAR}" target="_blank" rel="noopener">Підтримати автора</a></div>')
@@ -145,7 +153,7 @@ if(k==="lock"||k==="wait"){{
       :`<p>Наступна</p><a class="btn" href="/articles/${{nx.s}}/">${{nx.t}} →</a>`}}
   function tick(){{const now=Date.now();if(!document.hidden)seen+=now-last;last=now;
     if(!done&&atEnd&&seen>=need){{const S=st();S.read[me.s]=Date.now();save(S);done=true;nextBlock();pop()}}}}
-  function pop(){{if(I%4!==0)return;const S=st();if(S.pop[me.s])return;S.pop[me.s]=1;save(S);
+  function pop(){{if(I%3!==0)return;const S=st();if(S.pop[me.s])return;S.pop[me.s]=1;save(S);
     setTimeout(()=>$("pop").classList.add("on"),1200)}}
   $("popx").onclick=()=>$("pop").classList.remove("on");
   new IntersectionObserver(e=>{{if(e[0].isIntersecting){{atEnd=true;tick()}}}}).observe($("end"));

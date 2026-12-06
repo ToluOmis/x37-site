@@ -29,6 +29,7 @@ article h1{font:600 clamp(32px,7vw,46px)/1.1 var(--disp);letter-spacing:-.02em;m
 .by{color:var(--mute);font-size:14px;margin:0 0 30px}.by a{border-bottom:1px solid var(--line)}
 .cover{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 30px}
 .txt p{font:400 19px/1.72 var(--disp);margin:0 0 1.05em;max-width:62ch}
+.txt a{color:var(--acc);border-bottom:1px solid currentColor}
 #end{height:1px}
 .next{margin-top:44px;padding-top:24px;border-top:1px solid var(--line)}
 .next p{color:var(--mute);margin:0 0 12px}
@@ -44,7 +45,7 @@ article h1{font:600 clamp(32px,7vw,46px)/1.1 var(--disp);letter-spacing:-.02em;m
 @media (prefers-reduced-motion:reduce){.pop{transition:none}}
 </style></head><body><main>
 <h1 class="sr">Статті</h1><p class="prog" id="prog"></p><ul class="list" id="list"></ul><noscript><ul class="list"><li><a class="it" href="/articles/144-roky/"><span><b>144 роки</b></span></a></li></ul></noscript></main><script>
-const ORDER=[{"s": "144-roky", "t": "144 роки", "w": 866}, {"s": "ne-zatulyaj-sonce", "t": "Не затуляй сонце", "w": 240}, {"s": "pofarbuj-parkan", "t": "Пофарбуй мені паркан", "w": 300}, {"s": "sim-rivniv", "t": "Сім рівнів, один покупець", "w": 375}, {"s": "shchob-nihto", "t": "Щоб ніхто не дізнався", "w": 243}, {"s": "bez-anestezii", "t": "Без анестезії", "w": 380}, {"s": "sim-vidsotkiv", "t": "Сім відсотків", "w": 461}, {"s": "labrador", "t": "Лабрадор із кредиткою", "w": 346}, {"s": "bazova-komplektaciya", "t": "Базова комплектація", "w": 423}, {"s": "shahy-2", "t": "Божевільні шахи ч.2", "w": 388}, {"s": "shahy-1", "t": "Божевільні шахи ч.1", "w": 352}, {"s": "jomo", "t": "JOMO", "w": 416}],LIMIT=3,JAR="https://send.monobank.ua/jar/ee17e4b4M",KEY="x37_reads_v1";
+const ORDER=[{"s": "144-roky", "t": "144 роки", "w": 866}, {"s": "ne-zatulyaj-sonce", "t": "Energy", "w": 240}, {"s": "pofarbuj-parkan", "t": "Пофарбуй мені паркан", "w": 300}, {"s": "sim-rivniv", "t": "Імітатор?", "w": 375}, {"s": "shchob-nihto", "t": "Індустрія любові", "w": 243}, {"s": "bez-anestezii", "t": "Найпопулярніша стратегія на ринку", "w": 380}, {"s": "sim-vidsotkiv", "t": "007", "w": 461}, {"s": "labrador", "t": "Лабрадор із кредиткою", "w": 346}, {"s": "bazova-komplektaciya", "t": "Базова комплектація", "w": 423}, {"s": "shahy-2", "t": "Божевільні шахи ч.2", "w": 388}, {"s": "shahy-1", "t": "Божевільні шахи ч.1", "w": 352}, {"s": "jomo", "t": "JOMO", "w": 416}],LIMIT=3,JAR="https://send.monobank.ua/jar/ee17e4b4M",KEY="x37_reads_v1";
 function st(){try{return JSON.parse(localStorage.getItem(KEY))||{read:{},pop:{}}}catch(e){return{read:{},pop:{}}}}
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function day(t){const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()}

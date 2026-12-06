@@ -1,5 +1,5 @@
 ---
-title: Не затуляй сонце
+title: Energy
 src_title: Energy
 date: 2026-11-20
 ---
