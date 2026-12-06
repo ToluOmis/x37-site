@@ -13,6 +13,7 @@ ORDER = ["01-144-roky", "02-ne-zatulyaj-sonce", "03-pofarbuj-parkan", "04-sim-ri
          "06-bez-anestezii", "07-sim-vidsotkiv", "08-labrador", "09-bazova-komplektaciya",
          "10-shahy-2", "11-shahy-1", "12-jomo"]
 LIMIT = 3
+WPM = 180  # середня швидкість читання українського тексту, слів за хвилину
 JAR = "https://send.monobank.ua/jar/ee17e4b4M"
 IG = "https://www.instagram.com/tolu.omis/"
 MONTHS = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня",
@@ -24,7 +25,9 @@ def load(slug):
     _, fm, body = raw.split("---", 2)
     meta = dict(l.split(": ", 1) for l in fm.strip().splitlines())
     paras = [p.strip() for p in body.strip().split("\n\n") if p.strip()]
-    meta.update(slug=slug, url=slug.split("-", 1)[1], paras=paras, words=sum(len(p.split()) for p in paras))
+    words = sum(len(p.split()) for p in paras)
+    meta.update(slug=slug, url=slug.split("-", 1)[1], paras=paras, words=words,
+                minutes=max(1, round(words / WPM)))
     return meta
 
 
@@ -135,7 +138,7 @@ requestAnimationFrame(fr)})();
 
 
 def gate_js(items):
-    data = [{"s": a["url"], "t": a["title"], "w": a["words"]} for a in items]
+    data = [{"s": a["url"], "t": a["title"], "w": a["words"], "m": a["minutes"]} for a in items]
     return f"""<script>
 const ORDER={json.dumps(data, ensure_ascii=False)},LIMIT={LIMIT},JAR={json.dumps(JAR)},KEY="x37_reads_v1";
 function st(){{try{{return JSON.parse(localStorage.getItem(KEY))||{{read:{{}},pop:{{}}}}}}catch(e){{return{{read:{{}},pop:{{}}}}}}}}
@@ -156,11 +159,11 @@ def list_page(items, out):
     js = gate_js(items) + """<script>
 const s=st(),L=document.getElementById("list");let n=0;
 L.innerHTML=ORDER.map((a,i)=>{const k=state(s,i);if(k==="read")n++;
-  const min=Math.max(1,Math.round(a.w/200))+" хв";
+  const min=a.m+" хв читання";
   if(k==="read")return `<li><a class="it" href="/articles/${a.s}/"><span><b>${a.t}</b><small>${min}</small></span><span class="ic">✓</span></a></li>`;
   if(k==="open")return `<li><a class="it now" href="/articles/${a.s}/"><span><b>${a.t}</b><small>${min}</small></span><span class="ic">читати →</span></a></li>`;
-  if(k==="wait")return `<li><div class="it lock"><span><b>${a.t}</b><small>відкриється завтра</small></span><span class="ic">🔒</span></div></li>`;
-  return `<li><div class="it lock"><span><b>${a.t}</b><small>відкриється після попередньої</small></span><span class="ic">🔒</span></div></li>`}).join("");
+  if(k==="wait")return `<li><div class="it lock"><span><b>${a.t}</b><small>${min} · відкриється завтра</small></span><span class="ic">🔒</span></div></li>`;
+  return `<li><div class="it lock"><span><b>${a.t}</b><small>${min} · відкриється після попередньої</small></span><span class="ic">🔒</span></div></li>`}).join("");
 document.getElementById("prog").textContent=n?`Прочитано ${n} з ${ORDER.length}`:`${ORDER.length} статей. Відкриваються по одній, як дочитаєш попередню.`;
 </script>"""
     out.mkdir(parents=True, exist_ok=True)
@@ -174,7 +177,7 @@ def article_page(items, i):
                        og=a.get("cover", "img/og.jpg").lstrip("/"), css=CSS)
     cover = f'<img class="cover" src="/{a["cover"].lstrip("/")}" alt="">' if a.get("cover") else ""
     body = (f'<a class="back" href="/articles/">← Статті</a><div id="lockscr" hidden></div><article id="art">'
-            f'<h1>{html.escape(a["title"])}</h1><p class="by"><a href="{IG}">Tolu O.</a> · {date_ua(a["date"])}</p>{cover}'
+            f'<h1>{html.escape(a["title"])}</h1><p class="by"><a href="{IG}">Tolu O.</a> · {date_ua(a["date"])} · {a["minutes"]} хв читання</p>{cover}'
             '<div class="txt">' + "".join(f"<p>{para(p)}</p>" for p in a["paras"]) + '</div><div id="end"></div>'
             '<div class="next" id="next"></div></article>'
             f'<div class="pop" id="pop" role="dialog" aria-label="Підтримати автора"><button class="x" id="popx" aria-label="Закрити">×</button>'

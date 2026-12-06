@@ -86,7 +86,7 @@ function fr(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;X.clearRect(0,0,W,H);X.fi
   requestAnimationFrame(fr)}
 requestAnimationFrame(fr)})();
 </script><script>
-const ORDER=[{"s": "144-roky", "t": "144 роки", "w": 866}, {"s": "ne-zatulyaj-sonce", "t": "Energy", "w": 240}, {"s": "pofarbuj-parkan", "t": "Пофарбуй мені паркан", "w": 300}, {"s": "sim-rivniv", "t": "Імітатор?", "w": 375}, {"s": "shchob-nihto", "t": "Індустрія любові", "w": 243}, {"s": "bez-anestezii", "t": "Найпопулярніша стратегія на ринку", "w": 380}, {"s": "sim-vidsotkiv", "t": "007", "w": 461}, {"s": "labrador", "t": "Лабрадор із кредиткою", "w": 346}, {"s": "bazova-komplektaciya", "t": "Базова комплектація", "w": 423}, {"s": "shahy-2", "t": "Божевільні шахи ч.2", "w": 388}, {"s": "shahy-1", "t": "Божевільні шахи ч.1", "w": 352}, {"s": "jomo", "t": "JOMO", "w": 416}],LIMIT=3,JAR="https://send.monobank.ua/jar/ee17e4b4M",KEY="x37_reads_v1";
+const ORDER=[{"s": "144-roky", "t": "144 роки", "w": 866, "m": 5}, {"s": "ne-zatulyaj-sonce", "t": "Energy", "w": 240, "m": 1}, {"s": "pofarbuj-parkan", "t": "Пофарбуй мені паркан", "w": 300, "m": 2}, {"s": "sim-rivniv", "t": "Імітатор?", "w": 375, "m": 2}, {"s": "shchob-nihto", "t": "Індустрія любові", "w": 243, "m": 1}, {"s": "bez-anestezii", "t": "Найпопулярніша стратегія на ринку", "w": 380, "m": 2}, {"s": "sim-vidsotkiv", "t": "007", "w": 461, "m": 3}, {"s": "labrador", "t": "Лабрадор із кредиткою", "w": 346, "m": 2}, {"s": "bazova-komplektaciya", "t": "Базова комплектація", "w": 423, "m": 2}, {"s": "shahy-2", "t": "Божевільні шахи ч.2", "w": 388, "m": 2}, {"s": "shahy-1", "t": "Божевільні шахи ч.1", "w": 352, "m": 2}, {"s": "jomo", "t": "JOMO", "w": 416, "m": 2}],LIMIT=3,JAR="https://send.monobank.ua/jar/ee17e4b4M",KEY="x37_reads_v1";
 function st(){try{return JSON.parse(localStorage.getItem(KEY))||{read:{},pop:{}}}catch(e){return{read:{},pop:{}}}}
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function day(t){const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()}
@@ -97,10 +97,10 @@ function state(s,i){if(s.read[ORDER[i].s])return"read";for(let k=0;k<i;k++)if(!s
 </script><script>
 const s=st(),L=document.getElementById("list");let n=0;
 L.innerHTML=ORDER.map((a,i)=>{const k=state(s,i);if(k==="read")n++;
-  const min=Math.max(1,Math.round(a.w/200))+" хв";
+  const min=a.m+" хв читання";
   if(k==="read")return `<li><a class="it" href="/articles/${a.s}/"><span><b>${a.t}</b><small>${min}</small></span><span class="ic">✓</span></a></li>`;
   if(k==="open")return `<li><a class="it now" href="/articles/${a.s}/"><span><b>${a.t}</b><small>${min}</small></span><span class="ic">читати →</span></a></li>`;
-  if(k==="wait")return `<li><div class="it lock"><span><b>${a.t}</b><small>відкриється завтра</small></span><span class="ic">🔒</span></div></li>`;
-  return `<li><div class="it lock"><span><b>${a.t}</b><small>відкриється після попередньої</small></span><span class="ic">🔒</span></div></li>`}).join("");
+  if(k==="wait")return `<li><div class="it lock"><span><b>${a.t}</b><small>${min} · відкриється завтра</small></span><span class="ic">🔒</span></div></li>`;
+  return `<li><div class="it lock"><span><b>${a.t}</b><small>${min} · відкриється після попередньої</small></span><span class="ic">🔒</span></div></li>`}).join("");
 document.getElementById("prog").textContent=n?`Прочитано ${n} з ${ORDER.length}`:`${ORDER.length} статей. Відкриваються по одній, як дочитаєш попередню.`;
 </script></body></html>
