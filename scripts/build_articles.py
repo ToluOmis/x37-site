@@ -12,7 +12,7 @@ SRC = SITE / "articles-src"
 ORDER = ["01-144-roky", "12-jomo", "02-ne-zatulyaj-sonce", "03-pofarbuj-parkan", "04-sim-rivniv", "05-shchob-nihto",
          "06-bez-anestezii", "07-sim-vidsotkiv", "08-labrador", "09-bazova-komplektaciya",
          "11-shahy-1", "10-shahy-2"]
-LIMIT = 3
+LIMIT = 999  # денного ліміту немає (плутав людей)
 WPM = 180  # середня швидкість читання українського тексту, слів за хвилину
 JAR = "https://send.monobank.ua/jar/ee17e4b4M"
 IG = "https://www.instagram.com/tolu.omis/"
@@ -163,7 +163,7 @@ L.innerHTML=ORDER.map((a,i)=>{const k=state(s,i);if(k==="read")n++;
   if(k==="read")return `<li><a class="it" href="/articles/${a.s}/"><span><b>${a.t}</b><small>${min}</small></span><span class="ic">✓</span></a></li>`;
   if(k==="open")return `<li><a class="it now" href="/articles/${a.s}/"><span><b>${a.t}</b><small>${min}</small></span><span class="ic">читати →</span></a></li>`;
   if(k==="wait")return `<li><div class="it lock"><span><b>${a.t}</b><small>${min} · відкриється завтра</small></span><span class="ic">🔒</span></div></li>`;
-  return `<li><div class="it lock"><span><b>${a.t}</b><small>${min}</small></span><span class="ic">🔒</span></div></li>`}).join("");
+  return `<li><a class="it lock" href="/articles/${a.s}/"><span><b>${a.t}</b><small>${min}</small></span><span class="ic">🔒</span></a></li>`}).join("");
 document.getElementById("prog").textContent=n?`Прочитано: ${n}. Наступні відкриваються по одній.`:`Статті відкриваються по одній, як дочитаєш попередню.`;
 </script>"""
     out.mkdir(parents=True, exist_ok=True)
@@ -188,11 +188,11 @@ if(k==="lock"||k==="wait"){{
   let p=0;while(p<ORDER.length&&s.read[ORDER[p].s])p++;
   $("art").hidden=true;const L=$("lockscr");L.hidden=false;L.className="lockscr";
   L.innerHTML=k==="wait"?`<p>На сьогодні це все: ${{LIMIT}} статті за день.</p><b>Ця відкриється завтра.</b><a class="btn" href="/articles/">До списку</a>`
-   :`<p>Статті відкриваються по одній.</p><b>Спершу дочитай «${{ORDER[p].t}}»</b><a class="btn" href="/articles/${{ORDER[p].s}}/">Читати</a>`;
+   :`<p>Ця стаття відкриється, коли дочитаєш попередні.</p><b>Зараз черга «${{ORDER[p].t}}»</b><a class="btn" href="/articles/${{ORDER[p].s}}/">Читати</a>`;
 }}else{{
-  const need=Math.max(15,me.w/230*60*0.5)*1000;let seen=0,last=Date.now(),atEnd=false,done=!!s.read[me.s];
+  const need=0; /* наступна відкривається, щойно людина дійшла до кінця статті */let seen=0,last=Date.now(),atEnd=false,done=!!s.read[me.s];
   function nextBlock(){{const N=$("next"),nx=ORDER[I+1];
-    if(!done){{N.innerHTML=nx?`<p>Дочитай, і відкриється наступна.</p>`:"";return}}
+    if(!done){{N.innerHTML=nx?`<p>Догорни до кінця, і відкриється наступна.</p>`:"";return}}
     if(!nx){{N.innerHTML=`<p>Поки що це всі статті. Нова з'явиться скоро.</p><a class="btn" href="/articles/">До списку</a>`;return}}
     const k2=state(st(),I+1);
     N.innerHTML=k2==="wait"?`<p>Наступна, «${{nx.t}}», відкриється завтра: не більше ${{LIMIT}} статей на день.</p><a class="btn" href="/articles/">До списку</a>`
